@@ -26,14 +26,15 @@ export const Board: FC<BoardProps> = ({
   }
 
   return (
-    <div className="bg-accent p-1.5 sm:p-2 rounded-xl shadow-lg">
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+    <div className="bg-border rounded-xl shadow-lg overflow-hidden">
+      <div className="grid grid-cols-3">
         {squares.map((square, i) => (
           <Square
             key={i}
             value={square}
             onSquareClick={() => handleClick(i)}
             isWinning={winningLine?.includes(i) ?? false}
+            index={i}
           />
         ))}
       </div>
