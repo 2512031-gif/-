@@ -4,6 +4,16 @@ import { useState, useEffect } from "react";
 import { Board } from "./board";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+
+type Difficulty = "easy" | "hard";
 
 function calculateWinner(squares: Array<"X" | "O" | null>): number[] | null {
   const lines = [
@@ -25,7 +35,21 @@ function calculateWinner(squares: Array<"X" | "O" | null>): number[] | null {
   return null;
 }
 
-function findBestMove(squares: Array<"X" | "O" | null>): number {
+function findBestMove(
+  squares: Array<"X" | "O" | null>,
+  difficulty: Difficulty
+): number {
+  const emptySquares = squares
+    .map((s, i) => (s === null ? i : -1))
+    .filter((i) => i !== -1);
+
+  if (difficulty === "easy") {
+    // Easy: Make a random move
+    const randomIndex = Math.floor(Math.random() * emptySquares.length);
+    return emptySquares[randomIndex];
+  }
+
+  // Hard: Optimal strategy
   // Check for a winning move
   for (let i = 0; i < 9; i++) {
     if (!squares[i]) {
@@ -57,7 +81,9 @@ function findBestMove(squares: Array<"X" | "O" | null>): number {
   const corners = [0, 2, 6, 8];
   const availableCorners = corners.filter((i) => !squares[i]);
   if (availableCorners.length > 0) {
-    return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+    return availableCorners[
+      Math.floor(Math.random() * availableCorners.length)
+    ];
   }
 
   // Take a random available side
@@ -66,15 +92,15 @@ function findBestMove(squares: Array<"X" | "O" | null>): number {
   if (availableSides.length > 0) {
     return availableSides[Math.floor(Math.random() * availableSides.length)];
   }
-  
+
   // Fallback, should not be reached in a normal game
-  const emptySquares = squares.map((s, i) => s === null ? i : -1).filter(i => i !== -1);
   return emptySquares[0];
 }
 
 export default function TicTacToeGame() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
+  const [difficulty, setDifficulty] = useState<Difficulty>("hard");
   const isXNext = currentMove % 2 === 0;
   const currentSquares = history[currentMove];
   const winningLine = calculateWinner(currentSquares);
@@ -94,20 +120,20 @@ export default function TicTacToeGame() {
 
   useEffect(() => {
     if (!isXNext && !winner && !isDraw) {
-      const computerMove = findBestMove(currentSquares);
+      const computerMove = findBestMove(currentSquares, difficulty);
       const nextSquares = currentSquares.slice();
       nextSquares[computerMove] = "O";
       setTimeout(() => handlePlay(nextSquares), 500);
     }
-  }, [currentMove, isXNext, winner, isDraw, currentSquares, history]);
+  }, [currentMove, isXNext, winner, isDraw, currentSquares, history, difficulty]);
 
   let status;
   if (winner) {
-    status = "Winner: " + winner;
+    status = "勝者: " + winner;
   } else if (isDraw) {
-    status = "It's a Draw!";
+    status = "引き分け！";
   } else {
-    status = "Next player: " + (isXNext ? "X" : "O");
+    status = "次のプレイヤー: " + (isXNext ? "X" : "O");
   }
 
   return (
@@ -124,10 +150,27 @@ export default function TicTacToeGame() {
         onPlay={handlePlay}
         winningLine={winningLine}
       />
-      <Button onClick={resetGame} variant="outline" size="lg">
-        <RotateCcw className="mr-2 h-5 w-5" />
-        New Game
-      </Button>
+      <div className="flex w-full max-w-sm items-center gap-4">
+        <div className="flex flex-col items-start gap-2">
+          <Label htmlFor="difficulty-select">難易度</Label>
+          <Select
+            value={difficulty}
+            onValueChange={(value) => setDifficulty(value as Difficulty)}
+          >
+            <SelectTrigger id="difficulty-select" className="w-[120px]">
+              <SelectValue placeholder="難易度を選択" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="easy">かんたん</SelectItem>
+              <SelectItem value="hard">むずかしい</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button onClick={resetGame} variant="outline" size="lg" className="flex-grow">
+          <RotateCcw className="mr-2 h-5 w-5" />
+          新しいゲーム
+        </Button>
+      </div>
     </div>
   );
 }
