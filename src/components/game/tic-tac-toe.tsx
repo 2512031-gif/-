@@ -140,7 +140,7 @@ export default function TicTacToeGame() {
     <div className="flex flex-col items-center gap-6 p-4">
       <div className="text-center">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
-          Noughts and Crosses
+          三目並べ
         </h1>
         <p className="mt-4 h-6 text-lg text-muted-foreground">{status}</p>
       </div>
