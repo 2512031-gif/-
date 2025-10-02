@@ -17,11 +17,15 @@ export const Board: FC<BoardProps> = ({
   winningLine,
 }) => {
   function handleClick(i: number) {
-    if (squares[i] || winningLine || !isXNext) {
+    if (squares[i] || winningLine) {
       return;
     }
     const nextSquares = squares.slice();
-    nextSquares[i] = "X";
+    if (isXNext) {
+      nextSquares[i] = "X";
+    } else {
+      nextSquares[i] = "O";
+    }
     onPlay(nextSquares);
   }
 
